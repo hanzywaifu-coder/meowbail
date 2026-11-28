@@ -36,6 +36,18 @@ func UnwrapMessage(msg *waE2E.Message) *waE2E.Message {
 			targetMsg = targetMsg.DocumentWithCaptionMessage.Message
 			changed = true
 		}
+		if targetMsg.DeviceSentMessage != nil && targetMsg.DeviceSentMessage.Message != nil {
+			targetMsg = targetMsg.DeviceSentMessage.Message
+			changed = true
+		}
+		if targetMsg.BotInvokeMessage != nil && targetMsg.BotInvokeMessage.Message != nil {
+			targetMsg = targetMsg.BotInvokeMessage.Message
+			changed = true
+		}
+		if targetMsg.EditedMessage != nil && targetMsg.EditedMessage.Message != nil {
+			targetMsg = targetMsg.EditedMessage.Message
+			changed = true
+		}
 		if !changed {
 			break
 		}
@@ -127,7 +139,14 @@ func DownloadAnyMedia(c *protocol.Client, ctx context.Context, msg *waE2E.Messag
 			}
 			return data, qm.DocumentMessage.GetMimetype(), filename, err
 		}
+		// Pesan yang di-reply ada isinya, tetapi bukan media. Kasus ini paling
+		// sering terjadi pada View Once: WhatsApp tidak pernah menyertakan
+		// isi pesan view-once di dalam reply.
+		return nil, "", "", fmt.Errorf("pesan yang di-reply tidak menyertakan media (kemungkinan besar pesan View Once)")
 	}
 
+	if ctxInfo == nil {
+		return nil, "", "", fmt.Errorf("pesan tidak berisi media dan tidak membalas pesan apa pun")
+	}
 	return nil, "", "", fmt.Errorf("tidak ada media yang dapat diunduh dalam pesan")
 }

@@ -385,7 +385,40 @@ func SendVideo(c *protocol.Client, ctx context.Context, chat protocol.JID, data 
 	return err
 }
 
-// SendAudio sends an audio message
+// AudioMIME menebak mimetype audio dari magic byte isi berkas.
+//
+// Kenapa perlu: mimetype yang dikirim ke WhatsApp HARUS cocok dengan data
+// yang diupload. Sebelumnya semua audio dilabeli "audio/mp4" padahal
+// hasil konverter bot adalah MP3 → penerima gagal decode (atau merender
+// audio seperti VN/aneh) dan playback gagal.
+func AudioMIME(data []byte) string {
+	switch {
+	case len(data) >= 12 && string(data[4:8]) == "ftyp":
+		return "audio/mp4" // m4a / mp4 / 3gp
+	case len(data) >= 3 && string(data[:3]) == "Ogg":
+		return "audio/ogg; codecs=opus"
+	case len(data) >= 3 && string(data[:3]) == "ID3":
+		return "audio/mpeg" // MP3 dengan tag ID3
+	case len(data) >= 2 && data[0] == 0xFF && data[1]&0xE0 == 0xE0:
+		return "audio/mpeg" // MP3 frame sync tanpa tag
+	case len(data) >= 12 && string(data[:4]) == "RIFF" && string(data[8:12]) == "WAVE":
+		return "audio/wav"
+	case len(data) >= 4 && string(data[:4]) == "fLaC":
+		return "audio/flac"
+	case len(data) >= 12 && string(data[:4]) == "FORM" && string(data[8:12]) == "AIFF":
+		return "audio/aiff"
+	case len(data) >= 4 && string(data[:4]) == "MThd":
+		return "audio/midi"
+	}
+	return "audio/mp4"
+}
+
+// SendAudio sends an audio message.
+//
+// ContextInfo newsletter/fake-reply HANYA dipasang untuk pesan yang
+// ditujukan ke channel (newsletter). Di chat biasa/konteks normal konteks
+// itu membuat penerima merender audio seperti VN atau pesan channel —
+// user melaporkan ".toaudio jadi VN, bukan audio".
 func SendAudio(c *protocol.Client, ctx context.Context, chat protocol.JID, data []byte, opts ...*protocol.MessageOptions) error {
 	c.Throttle(chat)
 	resp, err := media.UploadMedia(c, ctx, data, whatsmeow.MediaAudio)
@@ -396,14 +429,19 @@ func SendAudio(c *protocol.Client, ctx context.Context, chat protocol.JID, data 
 	msg := &waE2E.Message{
 		AudioMessage: &waE2E.AudioMessage{
 			URL:           &resp.URL,
-			Mimetype:      proto.String("audio/mp4"),
+			Mimetype:      proto.String(AudioMIME(data)),
 			FileEncSHA256: resp.FileEncSHA256,
 			FileSHA256:    resp.FileSHA256,
 			FileLength:    &resp.FileLength,
 			DirectPath:    &resp.DirectPath,
 			MediaKey:      resp.MediaKey,
-			ContextInfo:   BuildNewsletterContext(c.Config()),
 		},
+	}
+	if protocol.IsNewsletter(chat) {
+		msg.AudioMessage.ContextInfo = BuildNewsletterContext(c.Config())
+	}
+	if len(opts) > 0 {
+		msg = applyOptions(msg, opts[0])
 	}
 
 	_, err = c.Client.SendMessage(ctx, chat, msg)

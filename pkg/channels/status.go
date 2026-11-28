@@ -1,6 +1,7 @@
 package channels
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	protocol "github.com/hanzywaifu-coder/dongtube-meowbail/internal/protocol"
@@ -57,6 +58,12 @@ func SendGroupStatus(c *protocol.Client, ctx context.Context, groupJID protocol.
 			},
 		}
 	} else if len(media.Audio) > 0 {
+		// Status grup hanya memutar OGG/Opus. Mengirim MP3/M4A apa adanya
+		// menghasilkan error pemutar: "Audio ini tidak tersedia karena ada
+		// masalah di file audio" — jadi tolak lebih awal dengan pesan jelas.
+		if !bytes.HasPrefix(media.Audio, []byte("Ogg")) {
+			return fmt.Errorf("audio status harus berformat OGG/Opus, bukan %d byte non-ogg (konversi dulu dengan ffmpeg)", len(media.Audio))
+		}
 		resp, err := c.Client.Upload(ctx, media.Audio, whatsmeow.MediaAudio)
 		if err != nil {
 			return fmt.Errorf("upload audio for group status failed: %w", err)
