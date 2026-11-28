@@ -25,13 +25,15 @@ func BlockContact(c *protocol.Client, ctx context.Context, jid protocol.JID, blo
 	if !block {
 		action = events.BlocklistChangeActionUnblock
 	}
-	_, err := c.Client.UpdateBlocklist(ctx, jid, action)
+	_, err := c.Client.UpdateBlocklist(ctx, jid, action, "")
 	return err
 }
 
 // GetBlocklist mengambil seluruh daftar kontak yang sedang diblokir
+// (dhash kosong = minta daftar lengkap, perilaku lama sebelum whatsmeow
+// menambah parameter incremental sync)
 func GetBlocklist(c *protocol.Client, ctx context.Context) (*protocol.Blocklist, error) {
-	return c.Client.GetBlocklist(ctx)
+	return c.Client.GetBlocklist(ctx, "")
 }
 
 // CreateSubgroupInCommunity membuat grup anak langsung di dalam komunitas
