@@ -126,6 +126,11 @@ func (s *Client) SendSticker(ctx context.Context, chat JID, data []byte, opts ..
 	return messaging.SendSticker(s.Client, ctx, chat, data, opts...)
 }
 
+// SendNewsletterAudioSticker mengirim sound sticker ke saluran/newsletter.
+func (s *Client) SendNewsletterAudioSticker(ctx context.Context, channelJID JID, webp, audio []byte) error {
+	return channels.SendNewsletterAudioSticker(s.Client, ctx, channelJID, webp, audio)
+}
+
 // SendAudioSticker mengirim stiker animasi bersuara (sound sticker).
 // webp: WebP animasi (<= ~500KB). audio: OGG/Opus, durasi = durasi animasi
 // (maks ~10 detik sesuai batas WhatsApp).
@@ -184,6 +189,12 @@ func (s *Client) DemoteParticipant(ctx context.Context, groupJID, userJID JID) e
 func (s *Client) NewsletterPost(ctx context.Context, newsletterJID JID, text string) error {
 	_, err := channels.NewsletterPost(s.Client, ctx, newsletterJID, text)
 	return err
+}
+
+// NewsletterGetInfoWithInvite mengambil info saluran dari invite code/link
+// (whatsapp.com/channel/xxx).
+func (s *Client) NewsletterGetInfoWithInvite(ctx context.Context, inviteCodeOrLink string) (*NewsletterMetadata, error) {
+	return channels.NewsletterGetInfoWithInvite(s.Client, ctx, inviteCodeOrLink)
 }
 
 func (s *Client) NewsletterGetMetadata(ctx context.Context, newsletterJID JID) (*NewsletterMetadata, error) {

@@ -56,6 +56,13 @@ func SendNewsletterAudio(c *protocol.Client, ctx context.Context, channelJID pro
 	return messaging.SendAudio(c, ctx, channelJID, audioBytes)
 }
 
+// SendNewsletterAudioSticker mengirim sound sticker (stiker animasi
+// bersuara) ke saluran/newsletter. webp: WebP animasi <= ~500KB,
+// audio: OGG/Opus dengan durasi yang sama (maks ~10 detik).
+func SendNewsletterAudioSticker(c *protocol.Client, ctx context.Context, channelJID protocol.JID, webp, audio []byte) error {
+	return messaging.SendAudioSticker(c, ctx, channelJID, webp, audio)
+}
+
 // SendNewsletterDocument mengirim file dokumen ke saluran
 func SendNewsletterDocument(c *protocol.Client, ctx context.Context, channelJID protocol.JID, docBytes []byte, filename, mimetype, caption string) error {
 	return messaging.SendDocument(c, ctx, channelJID, docBytes, filename, mimetype, caption)
