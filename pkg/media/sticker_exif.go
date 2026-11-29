@@ -72,12 +72,22 @@ func insertExifChunk(webp []byte, exif []byte) ([]byte, error) {
 			pos++ // padding byte genap
 		}
 	}
-	insertAt := 0
+	insertAt := -1
 	for i, c := range chunks {
 		if c.tag == "VP8X" {
 			insertAt = i + 1
 			break
 		}
+	}
+	if insertAt == -1 {
+		// Chunk EXIF hanya valid pada extended format (harus ada VP8X).
+		// Tanpa VP8X, jangan menyuntik apa pun - kembalikan berkas asli.
+		return webp, nil
+	}
+	// Set flag EXIF (bit 3, 0x08) di header VP8X supaya parser tahu
+	// metadata EXIF ada; tanpa flag ini berkas dianggap tidak konsisten.
+	if chunks[insertAt-1].tag == "VP8X" && len(chunks[insertAt-1].data) >= 1 {
+		chunks[insertAt-1].data[0] |= 0x08
 	}
 	merged := make([]chunk, 0, len(chunks)+1)
 	merged = append(merged, chunks[:insertAt]...)

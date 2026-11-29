@@ -48,7 +48,8 @@ func BuildExifChunk(metadata StickerMetadata) ([]byte, error) {
 	binary.LittleEndian.PutUint32(header[14:18], uint32(len(jsonBytes)))
 
 	var buf bytes.Buffer
-	buf.Write([]byte("Exif\x00\x00"))
+	// Payload chunk EXIF WebP adalah TIFF mentah (tanpa prefix "Exif\0\0"
+	// seperti pada APP1 JPEG) - prefix itu membuat parser menolak metadata.
 	buf.Write(header)
 	buf.Write(jsonBytes)
 
