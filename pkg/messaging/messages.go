@@ -11,6 +11,7 @@ import (
 	"go.mau.fi/whatsmeow/proto/waCommon"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
+	"time"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -465,6 +466,64 @@ func SendSticker(c *protocol.Client, ctx context.Context, chat protocol.JID, dat
 			FileLength:    &resp.FileLength,
 			DirectPath:    &resp.DirectPath,
 			MediaKey:      resp.MediaKey,
+		},
+	}
+
+	_, err = c.Client.SendMessage(ctx, chat, msg)
+	return err
+}
+
+// SendAudioSticker mengirim stiker animasi yang memainkan suara (sound
+// sticker). Struktur wire mengikuti protokol WhatsApp terbaru:
+//
+//	Message
+//	 └─ audioStickerMessage (134, FutureProofMessage)
+//	     └─ message (1, Message)
+//	         └─ stickerMessage (26)
+//	             └─ audioMessage (26, AudioMessage)
+//
+// webp harus WebP animasi (idealnya <= 500KB, batas resmi stiker animasi
+// WhatsApp) dan audio harus OGG/Opus dengan durasi yang sama dengan animasi
+// (WhatsApp memutar suara stiker maksimal ~10 detik).
+func SendAudioSticker(c *protocol.Client, ctx context.Context, chat protocol.JID, webp, audio []byte, opts ...*protocol.MessageOptions) error {
+	c.Throttle(chat)
+	stickerResp, err := media.UploadMedia(c, ctx, webp, whatsmeow.MediaImage)
+	if err != nil {
+		return fmt.Errorf("upload stiker: %w", err)
+	}
+	audioResp, err := media.UploadMedia(c, ctx, audio, whatsmeow.MediaAudio)
+	if err != nil {
+		return fmt.Errorf("upload audio: %w", err)
+	}
+
+	now := time.Now().Unix()
+	audioMsg := &waE2E.AudioMessage{
+		URL:               proto.String(audioResp.URL),
+		Mimetype:          proto.String("audio/ogg; codecs=opus"),
+		FileEncSHA256:     audioResp.FileEncSHA256,
+		FileSHA256:        audioResp.FileSHA256,
+		FileLength:        proto.Uint64(audioResp.FileLength),
+		MediaKey:          audioResp.MediaKey,
+		DirectPath:        proto.String(audioResp.DirectPath),
+		MediaKeyTimestamp: proto.Int64(now),
+	}
+	stickerMsg := &waE2E.StickerMessage{
+		URL:               proto.String(stickerResp.URL),
+		Mimetype:          proto.String("image/webp"),
+		FileEncSHA256:     stickerResp.FileEncSHA256,
+		FileSHA256:        stickerResp.FileSHA256,
+		FileLength:        proto.Uint64(stickerResp.FileLength),
+		MediaKey:          stickerResp.MediaKey,
+		DirectPath:        proto.String(stickerResp.DirectPath),
+		MediaKeyTimestamp: proto.Int64(now),
+		IsAnimated:        proto.Bool(true),
+		Audio: &waE2E.StickerMessage_AudioMessage{
+			AudioMessage: audioMsg,
+		},
+	}
+	msg := &waE2E.Message{
+		AudioStickerMessage: &waE2E.FutureProofMessage{
+			Message: &waE2E.Message{StickerMessage: stickerMsg},
 		},
 	}
 

@@ -126,6 +126,13 @@ func (s *Client) SendSticker(ctx context.Context, chat JID, data []byte, opts ..
 	return messaging.SendSticker(s.Client, ctx, chat, data, opts...)
 }
 
+// SendAudioSticker mengirim stiker animasi bersuara (sound sticker).
+// webp: WebP animasi (<= ~500KB). audio: OGG/Opus, durasi = durasi animasi
+// (maks ~10 detik sesuai batas WhatsApp).
+func (s *Client) SendAudioSticker(ctx context.Context, chat JID, webp, audio []byte, opts ...*MessageOptions) error {
+	return messaging.SendAudioSticker(s.Client, ctx, chat, webp, audio, opts...)
+}
+
 func (s *Client) ExtractUnderlyingMessage(msg *waE2E.Message) *protocol.UnwrappedMessage {
 	return protocol.ExtractUnderlyingMessage(msg)
 }
