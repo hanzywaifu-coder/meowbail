@@ -19,6 +19,16 @@ import (
 
 var urlRegex = regexp.MustCompile(`(?i)\bhttps?://[^\s<>"{}|\^~\[\]` + "`" + `]+`)
 
+// Regex OpenGraph dikompilasi sekali di level paket (sebelumnya di-compile
+// ulang pada setiap pemanggilan FetchLinkPreview -> pemborosan CPU).
+var (
+	reOGTitle       = regexp.MustCompile(`(?i)<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']`)
+	reHTMLTitle     = regexp.MustCompile(`(?i)<title>([^<]+)</title>`)
+	reOGDescription = regexp.MustCompile(`(?i)<meta\s+property=["']og:description["']\s+content=["']([^"']+)["']`)
+	reMetaDesc      = regexp.MustCompile(`(?i)<meta\s+name=["']description["']\s+content=["']([^"']+)["']`)
+	reOGImage       = regexp.MustCompile(`(?i)<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']`)
+)
+
 // LinkPreviewInfo menampung metadata hasil parsing OpenGraph / Web
 type LinkPreviewInfo struct {
 	MatchedURL   string
@@ -65,29 +75,20 @@ func FetchLinkPreview(targetURL string, timeout ...time.Duration) (*LinkPreviewI
 		CanonicalURL: targetURL,
 	}
 
-	// Regex pencarian OpenGraph Meta
-	reTitle := regexp.MustCompile(`(?i)<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']`)
-	if m := reTitle.FindStringSubmatch(html); len(m) > 1 {
+	// Regex pencarian OpenGraph Meta (sudah dikompilasi di level paket)
+	if m := reOGTitle.FindStringSubmatch(html); len(m) > 1 {
 		info.Title = m[1]
-	} else {
-		reHTMLTitle := regexp.MustCompile(`(?i)<title>([^<]+)</title>`)
-		if mTitle := reHTMLTitle.FindStringSubmatch(html); len(mTitle) > 1 {
-			info.Title = strings.TrimSpace(mTitle[1])
-		}
+	} else if mTitle := reHTMLTitle.FindStringSubmatch(html); len(mTitle) > 1 {
+		info.Title = strings.TrimSpace(mTitle[1])
 	}
 
-	reDesc := regexp.MustCompile(`(?i)<meta\s+property=["']og:description["']\s+content=["']([^"']+)["']`)
-	if m := reDesc.FindStringSubmatch(html); len(m) > 1 {
+	if m := reOGDescription.FindStringSubmatch(html); len(m) > 1 {
 		info.Description = m[1]
-	} else {
-		reMetaDesc := regexp.MustCompile(`(?i)<meta\s+name=["']description["']\s+content=["']([^"']+)["']`)
-		if mDesc := reMetaDesc.FindStringSubmatch(html); len(mDesc) > 1 {
-			info.Description = strings.TrimSpace(mDesc[1])
-		}
+	} else if mDesc := reMetaDesc.FindStringSubmatch(html); len(mDesc) > 1 {
+		info.Description = strings.TrimSpace(mDesc[1])
 	}
 
-	reImg := regexp.MustCompile(`(?i)<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']`)
-	if m := reImg.FindStringSubmatch(html); len(m) > 1 {
+	if m := reOGImage.FindStringSubmatch(html); len(m) > 1 {
 		info.ImageURL = m[1]
 	}
 
