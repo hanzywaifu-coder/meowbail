@@ -531,7 +531,31 @@ func SendAudioSticker(c *protocol.Client, ctx context.Context, chat protocol.JID
 	return err
 }
 
-// SendLocation sends a location message
+// ExtractSoundSticker mengambil bagian stiker + audio dari sebuah sound
+// sticker (audioStickerMessage), apapun kedalamannya (pesan langsung,
+// view-once, atau ephemeral). Mengembalikan nil bila bukan sound sticker.
+func ExtractSoundSticker(msg *waE2E.Message) (*waE2E.StickerMessage, *waE2E.AudioMessage) {
+	if msg == nil {
+		return nil, nil
+	}
+	un := protocol.ExtractUnderlyingMessage(msg)
+	if un == nil || un.Message == nil {
+		return nil, nil
+	}
+	inner := un.Message
+	if inner.AudioStickerMessage == nil || inner.AudioStickerMessage.Message == nil {
+		return nil, nil
+	}
+	sm := inner.AudioStickerMessage.Message.StickerMessage
+	if sm == nil {
+		return nil, nil
+	}
+	var am *waE2E.AudioMessage
+	if a, ok := sm.Audio.(*waE2E.StickerMessage_AudioMessage); ok {
+		am = a.AudioMessage
+	}
+	return sm, am
+}
 func SendLocation(c *protocol.Client, ctx context.Context, chat protocol.JID, lat, lng float64, name, address string) error {
 	c.Throttle(chat)
 	msg := &waE2E.Message{

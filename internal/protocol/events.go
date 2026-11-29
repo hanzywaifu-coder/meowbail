@@ -51,6 +51,13 @@ func ExtractUnderlyingMessage(msg *waE2E.Message) *UnwrappedMessage {
 	if msg.DocumentWithCaptionMessage != nil && msg.DocumentWithCaptionMessage.Message != nil {
 		msg = msg.DocumentWithCaptionMessage.Message
 	}
+	// 6. Unwrap Audio Sticker Message (sound sticker, field 134)
+	// Tanpa ini, sound sticker dari pengirim lain terbaca sebagai pesan
+	// tak dikenal (lihat WhiskeySockets/Baileys#2932).
+	if msg.AudioStickerMessage != nil && msg.AudioStickerMessage.Message != nil {
+		result.OriginalType = "audio_sticker"
+		msg = msg.AudioStickerMessage.Message
+	}
 	result.Message = msg
 	return result
 }
