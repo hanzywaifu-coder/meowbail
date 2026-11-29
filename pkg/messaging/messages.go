@@ -487,33 +487,49 @@ func SendSticker(c *protocol.Client, ctx context.Context, chat protocol.JID, dat
 // (WhatsApp memutar suara stiker maksimal ~10 detik).
 func SendAudioSticker(c *protocol.Client, ctx context.Context, chat protocol.JID, webp, audio []byte, opts ...*protocol.MessageOptions) error {
 	c.Throttle(chat)
-	stickerResp, err := media.UploadMedia(c, ctx, webp, whatsmeow.MediaImage)
-	if err != nil {
-		return fmt.Errorf("upload stiker: %w", err)
-	}
-	audioResp, err := media.UploadMedia(c, ctx, audio, whatsmeow.MediaAudio)
-	if err != nil {
-		return fmt.Errorf("upload audio: %w", err)
+	// Untuk saluran/newsletter, media WAJIB diunggah lewat endpoint
+	// newsletter dan handle upload dikirim sebagai atribut media_id pada
+	// pengiriman pesan (tanpa itu server menolak dengan error 401).
+	isNewsletter := chat.Server == types.NewsletterServer
+	var stickerResp, audioResp whatsmeow.UploadResponse
+	if isNewsletter {
+		sr, uerr := c.Client.UploadNewsletter(ctx, webp, whatsmeow.MediaImage)
+		if uerr != nil {
+			return fmt.Errorf("upload stiker: %w", uerr)
+		}
+		stickerResp = sr
+		ar, uerr := c.Client.UploadNewsletter(ctx, audio, whatsmeow.MediaAudio)
+		if uerr != nil {
+			return fmt.Errorf("upload audio: %w", uerr)
+		}
+		audioResp = ar
+	} else {
+		sr, uerr := media.UploadMedia(c, ctx, webp, whatsmeow.MediaImage)
+		if uerr != nil {
+			return fmt.Errorf("upload stiker: %w", uerr)
+		}
+		stickerResp = *sr
+		ar, uerr := media.UploadMedia(c, ctx, audio, whatsmeow.MediaAudio)
+		if uerr != nil {
+			return fmt.Errorf("upload audio: %w", uerr)
+		}
+		audioResp = *ar
 	}
 
 	now := time.Now().Unix()
 	audioMsg := &waE2E.AudioMessage{
 		URL:               proto.String(audioResp.URL),
 		Mimetype:          proto.String("audio/ogg; codecs=opus"),
-		FileEncSHA256:     audioResp.FileEncSHA256,
 		FileSHA256:        audioResp.FileSHA256,
 		FileLength:        proto.Uint64(audioResp.FileLength),
-		MediaKey:          audioResp.MediaKey,
 		DirectPath:        proto.String(audioResp.DirectPath),
 		MediaKeyTimestamp: proto.Int64(now),
 	}
 	stickerMsg := &waE2E.StickerMessage{
 		URL:               proto.String(stickerResp.URL),
 		Mimetype:          proto.String("image/webp"),
-		FileEncSHA256:     stickerResp.FileEncSHA256,
 		FileSHA256:        stickerResp.FileSHA256,
 		FileLength:        proto.Uint64(stickerResp.FileLength),
-		MediaKey:          stickerResp.MediaKey,
 		DirectPath:        proto.String(stickerResp.DirectPath),
 		MediaKeyTimestamp: proto.Int64(now),
 		IsAnimated:        proto.Bool(true),
@@ -521,13 +537,26 @@ func SendAudioSticker(c *protocol.Client, ctx context.Context, chat protocol.JID
 			AudioMessage: audioMsg,
 		},
 	}
+	if !isNewsletter {
+		// Media chat biasa terenkripsi: mediaKey dan fileEncSHA256 wajib.
+		audioMsg.MediaKey = audioResp.MediaKey
+		audioMsg.FileEncSHA256 = audioResp.FileEncSHA256
+		stickerMsg.MediaKey = stickerResp.MediaKey
+		stickerMsg.FileEncSHA256 = stickerResp.FileEncSHA256
+	}
 	msg := &waE2E.Message{
 		AudioStickerMessage: &waE2E.FutureProofMessage{
 			Message: &waE2E.Message{StickerMessage: stickerMsg},
 		},
 	}
 
-	_, err = c.Client.SendMessage(ctx, chat, msg)
+	if isNewsletter {
+		_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+			MediaHandle: stickerResp.Handle,
+		})
+		return err
+	}
+	_, err := c.Client.SendMessage(ctx, chat, msg)
 	return err
 }
 
