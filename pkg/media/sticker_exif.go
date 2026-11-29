@@ -1,9 +1,9 @@
 package media
 
 import (
+	"bytes"
+	"encoding/binary"
 	"fmt"
-	"os"
-	"os/exec"
 )
 
 // FixWebPRIFFHeader memperbaiki ukuran RIFF header file WebP jika dihasilkan dari ffmpeg pipe (yang menulis RIFF size 0)
@@ -35,37 +35,72 @@ func AddStickerMetadata(webpBytes []byte, packName, publisher string) ([]byte, e
 		return webpBytes, err
 	}
 
-	tmpWebp, err := os.CreateTemp("", "webp-*.webp")
+	// Suntikkan chunk EXIF langsung dengan Go murni (tanpa bergantung pada
+	// binary webpmux yang sering tidak terpasang di server).
+	out, err := insertExifChunk(webpBytes, exifChunk)
 	if err != nil {
 		return webpBytes, nil
 	}
-	tmpExif, err := os.CreateTemp("", "exif-*.exif")
-	if err != nil {
-		_ = os.Remove(tmpWebp.Name())
-		return webpBytes, nil
+	return out, nil
+}
+
+// insertExifChunk menyisipkan chunk "EXIF" ke dalam kontainer WebP (RIFF).
+// Aturan kontainer WebP: metadata (EXIF) diletakkan setelah chunk VP8X
+// (bila ada) dan sebelum data gambar. EXIF lama dibuang agar tidak dobel.
+func insertExifChunk(webp []byte, exif []byte) ([]byte, error) {
+	if len(webp) < 12 || string(webp[0:4]) != "RIFF" || string(webp[8:12]) != "WEBP" {
+		return nil, fmt.Errorf("bukan berkas webp valid")
 	}
-
-	defer os.Remove(tmpWebp.Name())
-	defer os.Remove(tmpExif.Name())
-
-	_, _ = tmpWebp.Write(webpBytes)
-	_, _ = tmpExif.Write(exifChunk)
-	_ = tmpWebp.Close()
-	_ = tmpExif.Close()
-
-	outPath := tmpWebp.Name() + ".out.webp"
-	defer os.Remove(outPath)
-
-	cmd := exec.Command("webpmux", "-set", "exif", tmpExif.Name(), tmpWebp.Name(), "-o", outPath)
-	if err := cmd.Run(); err != nil {
-		// Fallback jika webpmux gagal
-		return webpBytes, nil
+	type chunk struct {
+		tag  string
+		data []byte
 	}
-
-	muxedBytes, err := os.ReadFile(outPath)
-	if err != nil || len(muxedBytes) == 0 {
-		return webpBytes, nil
+	var chunks []chunk
+	pos := 12
+	for pos+8 <= len(webp) {
+		tag := string(webp[pos : pos+4])
+		size := int(binary.LittleEndian.Uint32(webp[pos+4 : pos+8]))
+		end := pos + 8 + size
+		if end > len(webp) {
+			end = len(webp)
+		}
+		if tag != "EXIF" { // buang EXIF lama supaya tidak dobel
+			chunks = append(chunks, chunk{tag: tag, data: webp[pos+8 : end]})
+		}
+		pos = end
+		if size%2 == 1 {
+			pos++ // padding byte genap
+		}
 	}
+	insertAt := 0
+	for i, c := range chunks {
+		if c.tag == "VP8X" {
+			insertAt = i + 1
+			break
+		}
+	}
+	merged := make([]chunk, 0, len(chunks)+1)
+	merged = append(merged, chunks[:insertAt]...)
+	merged = append(merged, chunk{tag: "EXIF", data: exif})
+	merged = append(merged, chunks[insertAt:]...)
 
-	return muxedBytes, nil
+	var body bytes.Buffer
+	body.WriteString("WEBP")
+	for _, c := range merged {
+		body.WriteString(c.tag)
+		var sz [4]byte
+		binary.LittleEndian.PutUint32(sz[:], uint32(len(c.data)))
+		body.Write(sz[:])
+		body.Write(c.data)
+		if len(c.data)%2 == 1 {
+			body.WriteByte(0)
+		}
+	}
+	riff := make([]byte, 0, body.Len()+8)
+	riff = append(riff, 'R', 'I', 'F', 'F')
+	var riffSize [4]byte
+	binary.LittleEndian.PutUint32(riffSize[:], uint32(body.Len()))
+	riff = append(riff, riffSize[:]...)
+	riff = append(riff, body.Bytes()...)
+	return riff, nil
 }
