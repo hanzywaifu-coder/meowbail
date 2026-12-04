@@ -381,6 +381,18 @@ func SendVideo(c *protocol.Client, ctx context.Context, chat protocol.JID, data 
 			ContextInfo:   ctxInfo,
 		},
 	}
+	if len(opts) > 0 && opts[0] != nil && opts[0].AsGif {
+		msg.VideoMessage.GifPlayback = proto.Bool(true)
+		msg.VideoMessage.GifAttribution = waE2E.VideoMessage_Attribution(0).Enum()
+	}
+	if len(opts) > 0 && opts[0] != nil {
+		if len(opts[0].Thumbnail) > 0 {
+			msg.VideoMessage.JPEGThumbnail = opts[0].Thumbnail
+		}
+		if opts[0].Seconds > 0 {
+			msg.VideoMessage.Seconds = proto.Uint32(opts[0].Seconds)
+		}
+	}
 
 	_, err = c.SendMessage(ctx, chat, msg)
 	return err

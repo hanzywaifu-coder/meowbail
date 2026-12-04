@@ -63,6 +63,12 @@ type MessageOptions struct {
 	// AdReply menanam kartu thumbnail (externalAdReply) pada pesan teks:
 	// satu pesan berisi teks penuh + gambar kecil, seperti pratinjau tautan.
 	AdReply *AdReplyContext
+	// AsGif mengirim pesan video sebagai GIF (gifPlayback, berulang tanpa suara).
+	AsGif bool
+	// Thumbnail: JPEG pratinjau (diisi pengirim bila punya).
+	Thumbnail []byte
+	// Seconds: durasi media dalam detik.
+	Seconds uint32
 }
 
 // AdReplyContext mengisi ContextInfo.ExternalAdReplyInfo pesan teks.
