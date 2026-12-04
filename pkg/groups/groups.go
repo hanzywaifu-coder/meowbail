@@ -229,7 +229,22 @@ func ResolveParticipantPN(c *protocol.Client, ctx context.Context, groupJID prot
 		}
 	}
 
-	// 2. Jika masih bertipe LID, lakukan pencocokan di daftar peserta grup dari GetGroupInfo
+	// 2. Jika masih bertipe LID, cek LIDMap persisten di store (SQLite) -
+	// mapping ini bertahan antar restart, penting untuk goodbye saat anggota
+	// sudah tidak ada di daftar peserta grup.
+	if phoneJID.Server != protocol.DefaultUserServer && c.Client != nil && c.Client.Store != nil && c.Client.Store.LIDs != nil {
+		ctxTimeout, cancel := context.WithTimeout(ctx, 3*time.Second)
+		pn, err := c.Client.Store.LIDs.GetPNForLID(ctxTimeout, userJID)
+		cancel()
+		if err == nil && pn.Server == protocol.DefaultUserServer {
+			phoneJID = pn
+			if c.LIDResolver != nil {
+				c.LIDResolver.RegisterMapping(userJID.String(), pn.String())
+			}
+		}
+	}
+
+	// 3. Jika masih bertipe LID, lakukan pencocokan di daftar peserta grup dari GetGroupInfo
 	if phoneJID.Server != protocol.DefaultUserServer && groupJID.Server == protocol.GroupServer {
 		ctxTimeout, cancel := context.WithTimeout(ctx, 5*time.Second)
 		groupInfo, err := c.Client.GetGroupInfo(ctxTimeout, groupJID)
@@ -241,6 +256,12 @@ func ResolveParticipantPN(c *protocol.Client, ctx context.Context, groupJID prot
 					phoneJID = p.PhoneNumber
 					if c.LIDResolver != nil {
 						c.LIDResolver.RegisterMapping(p.LID.String(), p.PhoneNumber.String())
+					}
+					// Simpan juga ke store persisten agar goodbye setelah restart tetap benar.
+					if c.Client != nil && c.Client.Store != nil && c.Client.Store.LIDs != nil {
+						ctxSave, cancelSave := context.WithTimeout(ctx, 3*time.Second)
+						_ = c.Client.Store.LIDs.PutLIDMapping(ctxSave, p.LID, p.PhoneNumber)
+						cancelSave()
 					}
 					break
 				} else if p.LID.ToNonAD().User == normLID && p.JID.Server == protocol.DefaultUserServer {
