@@ -60,6 +60,22 @@ type MessageOptions struct {
 	Mentions   []string
 	Quoted     *waE2E.Message
 	Disappear  time.Duration
+	// AdReply menanam kartu thumbnail (externalAdReply) pada pesan teks:
+	// satu pesan berisi teks penuh + gambar kecil, seperti pratinjau tautan.
+	AdReply *AdReplyContext
+}
+
+// AdReplyContext mengisi ContextInfo.ExternalAdReplyInfo pesan teks.
+type AdReplyContext struct {
+	Title                 string
+	Body                  string
+	Thumbnail             []byte // JPEG mentah
+	ThumbnailURL          string
+	MediaURL              string
+	SourceURL             string
+	ShowAdAttribution     bool
+	ContainsAutoReply     bool
+	RenderLargerThumbnail bool
 }
 
 // MediaUpload represents uploaded media

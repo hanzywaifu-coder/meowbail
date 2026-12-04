@@ -232,6 +232,7 @@ type (
 	Section               = protocol.Section
 	SectionRow            = protocol.SectionRow
 	NewsletterContext     = protocol.NewsletterContext
+	AdReplyContext        = protocol.AdReplyContext
 	MediaUpload           = protocol.MediaUpload
 	LIDResolver           = protocol.LIDResolver
 	RateLimiter           = protocol.RateLimiter

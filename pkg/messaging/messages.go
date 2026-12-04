@@ -736,8 +736,55 @@ func applyOptions(msg *waE2E.Message, opts *protocol.MessageOptions) *waE2E.Mess
 	if len(opts.Mentions) > 0 {
 		setMentions(msg, opts.Mentions)
 	}
+	if opts.AdReply != nil {
+		applyAdReply(msg, opts.AdReply)
+	}
 
 	return msg
+}
+
+// applyAdReply menanam kartu thumbnail (externalAdReply) pada pesan teks.
+// Pesan conversation dikonversi menjadi extendedTextMessage karena hanya
+// bentuk itu yang membawa ContextInfo.
+func applyAdReply(msg *waE2E.Message, ad *protocol.AdReplyContext) {
+	if ad == nil {
+		return
+	}
+	if msg.Conversation != nil {
+		text := *msg.Conversation
+		msg.ExtendedTextMessage = &waE2E.ExtendedTextMessage{
+			Text:        proto.String(text),
+			ContextInfo: &waE2E.ContextInfo{},
+		}
+		msg.Conversation = nil
+	}
+	if msg.ExtendedTextMessage == nil {
+		return
+	}
+	if msg.ExtendedTextMessage.ContextInfo == nil {
+		msg.ExtendedTextMessage.ContextInfo = &waE2E.ContextInfo{}
+	}
+	info := &waE2E.ContextInfo_ExternalAdReplyInfo{
+		Title:                 proto.String(ad.Title),
+		Body:                  proto.String(ad.Body),
+		MediaType:             waE2E.ContextInfo_ExternalAdReplyInfo_IMAGE.Enum(),
+		ShowAdAttribution:     proto.Bool(ad.ShowAdAttribution),
+		ContainsAutoReply:     proto.Bool(ad.ContainsAutoReply),
+		RenderLargerThumbnail: proto.Bool(ad.RenderLargerThumbnail),
+	}
+	if len(ad.Thumbnail) > 0 {
+		info.Thumbnail = ad.Thumbnail
+	}
+	if ad.ThumbnailURL != "" {
+		info.ThumbnailURL = proto.String(ad.ThumbnailURL)
+	}
+	if ad.MediaURL != "" {
+		info.MediaURL = proto.String(ad.MediaURL)
+	}
+	if ad.SourceURL != "" {
+		info.SourceURL = proto.String(ad.SourceURL)
+	}
+	msg.ExtendedTextMessage.ContextInfo.ExternalAdReply = info
 }
 
 func setMentions(msg *waE2E.Message, mentions []string) {
