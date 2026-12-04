@@ -47,6 +47,7 @@ const (
 )
 
 var notNumbers = regexp.MustCompile("[^0-9]")
+var notLowercaseAlnum = regexp.MustCompile("[^A-Z0-9]")
 var linkingBase32 = base32.NewEncoding("123456789ABCDEFGHJKLMNPQRSTVWXYZ")
 
 type phoneLinkingCache struct {
@@ -60,25 +61,20 @@ func generateCompanionEphemeralKey() (ephemeralKeyPair *keys.KeyPair, ephemeralK
 	return generateCustomCompanionEphemeralKey("")
 }
 
-// generateCustomCompanionEphemeralKey sama seperti versi acak, tetapi linking
-// code diambil dari kode pairing custom (8 karakter alfabet base32 WhatsApp)
-// alih-alih acak - memungkinkan kode pairing tetap seperti "DONGTUBE".
-// customCode kosong berarti acak.
+// generateCustomCompanionEphemeralKey membuat kunci ephemeral untuk pairing
+// dengan KODE CUSTOM: encodedLinkingCode dipakai apa adanya sebagai password
+// PBKDF2 dan sebagai kode yang diketik pengguna di ponsel, jadi cukup string
+// kode itu sendiri (mis. "DONGTUBE", 8 karakter alfanumerik besar). Bila
+// customCode kosong atau tidak valid, kode acak standar dipakai.
 func generateCustomCompanionEphemeralKey(customCode string) (ephemeralKeyPair *keys.KeyPair, ephemeralKey []byte, encodedLinkingCode string) {
-	var linkingCode []byte
-	if customCode != "" {
-		linkingCode, _ = linkingBase32.DecodeString(strings.ToUpper(customCode))
-		if len(linkingCode) != 5 {
-			linkingCode = nil
-		}
-	}
-	if linkingCode == nil {
-		linkingCode = random.Bytes(5)
-	}
 	ephemeralKeyPair = keys.NewKeyPair()
 	salt := random.Bytes(32)
 	iv := random.Bytes(16)
-	encodedLinkingCode = linkingBase32.EncodeToString(linkingCode)
+	if len(customCode) == 8 && !notLowercaseAlnum.MatchString(customCode) {
+		encodedLinkingCode = customCode
+	} else {
+		encodedLinkingCode = linkingBase32.EncodeToString(random.Bytes(5))
+	}
 	linkCodeKey := pbkdf2.Key([]byte(encodedLinkingCode), salt, 2<<16, 32, sha256.New)
 	linkCipherBlock, _ := aes.NewCipher(linkCodeKey)
 	encryptedPubkey := ephemeralKeyPair.Pub[:]
