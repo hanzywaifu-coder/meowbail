@@ -22,7 +22,7 @@ func NewsletterPost(c *protocol.Client, ctx context.Context, newsletterJID proto
 			Text: proto.String(text),
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, newsletterJID, msg)
+	_, err := c.SendMessage(ctx, newsletterJID, msg)
 	return msg, err
 }
 

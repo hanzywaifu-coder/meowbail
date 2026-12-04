@@ -148,7 +148,7 @@ func SendCarousel(c *protocol.Client, ctx context.Context, chat protocol.JID, te
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err

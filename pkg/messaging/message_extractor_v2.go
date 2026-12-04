@@ -125,7 +125,7 @@ func SendMention(c *protocol.Client, ctx context.Context, chat protocol.JID, tex
 			ContextInfo: contextInfo,
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -172,7 +172,7 @@ func ReplyQuick(c *protocol.Client, ctx context.Context, chat protocol.JID, text
 			ContextInfo: ctxInfo,
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	if err != nil {
 		return fmt.Errorf("reply quick failed: %w", err)
 	}

@@ -95,13 +95,13 @@ func SendGhostMention(c *protocol.Client, ctx context.Context, chat protocol.JID
 			},
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
 // SendAutoDeleteText mengirim pesan teks yang otomatis hilang (self-destructing) setelah durasi tertentu
 func SendAutoDeleteText(c *protocol.Client, ctx context.Context, chat protocol.JID, text string, duration time.Duration) error {
-	resp, err := c.Client.SendMessage(ctx, chat, &waE2E.Message{
+	resp, err := c.SendMessage(ctx, chat, &waE2E.Message{
 		Conversation: proto.String(text),
 	})
 	if err != nil {

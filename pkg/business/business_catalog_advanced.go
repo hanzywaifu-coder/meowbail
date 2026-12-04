@@ -50,7 +50,7 @@ func SendInteractiveProductList(c *protocol.Client, ctx context.Context, chat pr
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err
@@ -79,7 +79,7 @@ func SendVoiceCallPrompt(c *protocol.Client, ctx context.Context, chat protocol.
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err
@@ -94,6 +94,6 @@ func SendCallConfirmation(c *protocol.Client, ctx context.Context, chat protocol
 			Title:                proto.String(title),
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }

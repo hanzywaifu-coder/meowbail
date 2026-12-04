@@ -29,7 +29,7 @@ func SendStatusBroadcastText(c *protocol.Client, ctx context.Context, text strin
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, protocol.StatusBroadcastJID, msg)
+	_, err := c.SendMessage(ctx, protocol.StatusBroadcastJID, msg)
 	return err
 }
 
@@ -56,7 +56,7 @@ func SendStatusBroadcastMedia(c *protocol.Client, ctx context.Context, mediaByte
 				Caption:       proto.String(caption),
 			},
 		}
-		_, err = c.Client.SendMessage(ctx, protocol.StatusBroadcastJID, msg)
+		_, err = c.SendMessage(ctx, protocol.StatusBroadcastJID, msg)
 		return err
 	}
 
@@ -78,7 +78,7 @@ func SendStatusBroadcastMedia(c *protocol.Client, ctx context.Context, mediaByte
 		},
 	}
 
-	_, err = c.Client.SendMessage(ctx, protocol.StatusBroadcastJID, msg)
+	_, err = c.SendMessage(ctx, protocol.StatusBroadcastJID, msg)
 	if err != nil {
 		return err
 	}
@@ -128,6 +128,6 @@ func SendStatusBroadcastAudio(c *protocol.Client, ctx context.Context, audioByte
 		},
 	}
 
-	_, err = c.Client.SendMessage(ctx, protocol.StatusBroadcastJID, msg)
+	_, err = c.SendMessage(ctx, protocol.StatusBroadcastJID, msg)
 	return err
 }

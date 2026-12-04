@@ -35,7 +35,7 @@ func SendCopyCodeButton(c *protocol.Client, ctx context.Context, chat protocol.J
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err
@@ -64,7 +64,7 @@ func SendReminderButton(c *protocol.Client, ctx context.Context, chat protocol.J
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err
@@ -137,7 +137,7 @@ func SendInteractiveListWithImage(c *protocol.Client, ctx context.Context, chat 
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err = c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err = c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err

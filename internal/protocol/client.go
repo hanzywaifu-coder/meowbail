@@ -226,3 +226,28 @@ func ParseMessageEvent(evt interface{}) *MessageEvent {
 func (c *Client) GetConfig() *Config {
 	return c.Config()
 }
+
+// SendMessage mengirim pesan dengan resolusi LID otomatis: bila tujuan adalah
+// JID @lid (atau @hosted.lid) dan mapping ke nomor telepon diketahui, tujuan
+// diubah ke PN (s.whatsapp.net) terlebih dahulu. Balasan DM ke pengirim yang
+// muncul sebagai @lid menjadi pasti sampai, bukan tersimpan sebagai pesan
+// yang tidak pernah tampil. JID lain (grup, saluran, bot) tidak diubah.
+// Method ini men-bayangi whatsmeow SendMessage yang di-embed sehingga seluruh
+// jalur kirim meowbail (pkg/messaging, dll) otomatis mendapat resolusi.
+func (c *Client) SendMessage(ctx context.Context, to types.JID, message *waE2E.Message, extra ...whatsmeow.SendRequestExtra) (whatsmeow.SendResponse, error) {
+	return c.Client.SendMessage(ctx, c.resolveChatJID(to), message, extra...)
+}
+
+// resolveChatJID mengubah JID @lid/@hosted.lid menjadi PN bila mapping dikenal;
+// selain itu JID dikembalikan apa adanya.
+func (c *Client) resolveChatJID(to types.JID) types.JID {
+	if c.LIDResolver == nil {
+		return to
+	}
+	if to.Server == types.HiddenUserServer || to.Server == types.HostedLIDServer {
+		if pn := c.LIDResolver.ResolveToPN(to); pn.Server == types.DefaultUserServer {
+			return pn
+		}
+	}
+	return to
+}

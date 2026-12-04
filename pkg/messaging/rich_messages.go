@@ -105,7 +105,7 @@ func SendAITableResponse(c *protocol.Client, ctx context.Context, chat protocol.
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, botMsg)
+	_, err := c.SendMessage(ctx, chat, botMsg)
 	return err
 }
 
@@ -177,7 +177,7 @@ func SendAICodeResponse(c *protocol.Client, ctx context.Context, chat protocol.J
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, botMsg)
+	_, err := c.SendMessage(ctx, chat, botMsg)
 	return err
 }
 
@@ -217,6 +217,6 @@ func SendAILatexResponse(c *protocol.Client, ctx context.Context, chat protocol.
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, botMsg)
+	_, err := c.SendMessage(ctx, chat, botMsg)
 	return err
 }

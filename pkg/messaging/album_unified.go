@@ -38,7 +38,7 @@ func SendWhatsAppMediaAlbum(c *protocol.Client, ctx context.Context, chat protoc
 		},
 	}
 
-	parentResp, err := c.Client.SendMessage(ctx, chat, albumParentMsg)
+	parentResp, err := c.SendMessage(ctx, chat, albumParentMsg)
 	if err != nil {
 		// Fallback kirim berkala jika AlbumMessage tidak didukung server
 		for i, img := range images {
@@ -93,7 +93,7 @@ func SendWhatsAppMediaAlbum(c *protocol.Client, ctx context.Context, chat protoc
 			},
 		}
 
-		resp, err := c.Client.SendMessage(ctx, chat, childMsg)
+		resp, err := c.SendMessage(ctx, chat, childMsg)
 		if err == nil {
 			sentIDs = append(sentIDs, resp.ID)
 		}

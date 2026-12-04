@@ -134,7 +134,7 @@ func SendSilentReply(c *protocol.Client, ctx context.Context, chat protocol.JID,
 			Text: proto.String(text),
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 

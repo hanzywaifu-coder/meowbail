@@ -224,7 +224,7 @@ func SendAdminInvite(c *protocol.Client, ctx context.Context, chat protocol.JID,
 			JPEGThumbnail:    thumb,
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 

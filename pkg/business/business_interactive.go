@@ -49,7 +49,7 @@ func SendOrderDetails(c *protocol.Client, ctx context.Context, chat protocol.JID
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err
@@ -78,7 +78,7 @@ func SendInteractiveAddressPrompt(c *protocol.Client, ctx context.Context, chat 
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err
@@ -107,7 +107,7 @@ func SendCallPrompt(c *protocol.Client, ctx context.Context, chat protocol.JID, 
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err

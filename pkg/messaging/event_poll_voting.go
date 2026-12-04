@@ -28,7 +28,7 @@ func SendInteractiveEvent(c *protocol.Client, ctx context.Context, chat protocol
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -56,6 +56,6 @@ func SendReplyWithQuote(c *protocol.Client, ctx context.Context, chat protocol.J
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }

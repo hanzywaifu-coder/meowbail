@@ -40,6 +40,6 @@ func SendTextWithAIBadge(c *protocol.Client, ctx context.Context, chat protocol.
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }

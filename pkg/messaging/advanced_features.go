@@ -36,7 +36,7 @@ func SendLiveLocation(c *protocol.Client, ctx context.Context, chat protocol.JID
 			TimeOffset:                        proto.Uint32(uint32(duration.Seconds())),
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -77,7 +77,7 @@ func ForwardMessage(c *protocol.Client, ctx context.Context, toChat protocol.JID
 		}
 	}
 
-	_, err := c.Client.SendMessage(ctx, toChat, clone)
+	_, err := c.SendMessage(ctx, toChat, clone)
 	return err
 }
 
@@ -111,7 +111,7 @@ func SendPTTVoiceNote(c *protocol.Client, ctx context.Context, chat protocol.JID
 		},
 	}
 
-	_, err = c.Client.SendMessage(ctx, chat, msg)
+	_, err = c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -139,7 +139,7 @@ func RequestPhoneNumber(c *protocol.Client, ctx context.Context, chat protocol.J
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err
@@ -169,7 +169,7 @@ func RequestLiveLocationPrompt(c *protocol.Client, ctx context.Context, chat pro
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err
@@ -184,7 +184,7 @@ func SetDisappearingChat(c *protocol.Client, ctx context.Context, chat protocol.
 			EphemeralSettingTimestamp: proto.Int64(time.Now().Unix()),
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 

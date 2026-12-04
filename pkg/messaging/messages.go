@@ -67,7 +67,7 @@ func SendTextMessage(c *protocol.Client, ctx context.Context, chat protocol.JID,
 		msg = applyOptions(msg, opts[0])
 	}
 
-	return c.Client.SendMessage(ctx, chat, msg)
+	return c.SendMessage(ctx, chat, msg)
 }
 
 // SendMentionAll mengirim pesan teks yang me-mention seluruh anggota grup sekaligus
@@ -86,7 +86,7 @@ func SendMentionAll(c *protocol.Client, ctx context.Context, chat protocol.JID, 
 			ContextInfo: ctxInfo,
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 func SendTextWithNewsletter(c *protocol.Client, ctx context.Context, chat protocol.JID, text string) error {
@@ -98,7 +98,7 @@ func SendTextWithNewsletter(c *protocol.Client, ctx context.Context, chat protoc
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -154,7 +154,7 @@ func WrapDocument(c *protocol.Client, ctx context.Context, chat protocol.JID, ca
 		},
 	}
 
-	_, err = c.Client.SendMessage(ctx, chat, msg)
+	_, err = c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -240,7 +240,7 @@ func SendButtons(c *protocol.Client, ctx context.Context, chat protocol.JID, tex
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -275,7 +275,7 @@ func SendList(c *protocol.Client, ctx context.Context, chat protocol.JID, title,
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -315,7 +315,7 @@ func SendImage(c *protocol.Client, ctx context.Context, chat protocol.JID, data 
 		},
 	}
 
-	_, err = c.Client.SendMessage(ctx, chat, msg)
+	_, err = c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -349,7 +349,7 @@ func SendDocument(c *protocol.Client, ctx context.Context, chat protocol.JID, da
 		},
 	}
 
-	_, err = c.Client.SendMessage(ctx, chat, msg)
+	_, err = c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -382,7 +382,7 @@ func SendVideo(c *protocol.Client, ctx context.Context, chat protocol.JID, data 
 		},
 	}
 
-	_, err = c.Client.SendMessage(ctx, chat, msg)
+	_, err = c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -445,7 +445,7 @@ func SendAudio(c *protocol.Client, ctx context.Context, chat protocol.JID, data 
 		msg = applyOptions(msg, opts[0])
 	}
 
-	_, err = c.Client.SendMessage(ctx, chat, msg)
+	_, err = c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -469,7 +469,7 @@ func SendSticker(c *protocol.Client, ctx context.Context, chat protocol.JID, dat
 		},
 	}
 
-	_, err = c.Client.SendMessage(ctx, chat, msg)
+	_, err = c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -551,12 +551,12 @@ func SendAudioSticker(c *protocol.Client, ctx context.Context, chat protocol.JID
 	}
 
 	if isNewsletter {
-		_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+		_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 			MediaHandle: stickerResp.Handle,
 		})
 		return err
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -596,7 +596,7 @@ func SendLocation(c *protocol.Client, ctx context.Context, chat protocol.JID, la
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -612,7 +612,7 @@ func SendContact(c *protocol.Client, ctx context.Context, chat protocol.JID, nam
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -639,7 +639,7 @@ func SendReaction(c *protocol.Client, ctx context.Context, chat protocol.JID, ms
 		Text: proto.String(emoji),
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, &waE2E.Message{
+	_, err := c.SendMessage(ctx, chat, &waE2E.Message{
 		ReactionMessage: reaction,
 	})
 	return err
@@ -668,7 +668,7 @@ func SendPoll(c *protocol.Client, ctx context.Context, chat protocol.JID, name s
 		msg.PollCreationMessage = poll
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -697,7 +697,7 @@ func SendQuizPoll(c *protocol.Client, ctx context.Context, chat protocol.JID, na
 		PollCreationMessageV3: poll,
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 

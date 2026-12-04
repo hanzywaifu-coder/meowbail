@@ -164,6 +164,6 @@ func SendTextMessageWithPreview(c *protocol.Client, ctx context.Context, chat pr
 		extMsg.ContextInfo = BuildNewsletterContext(c.Config())
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }

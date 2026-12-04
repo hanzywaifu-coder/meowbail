@@ -29,7 +29,7 @@ func SendOrderReceipt(c *protocol.Client, ctx context.Context, chat protocol.JID
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -41,7 +41,7 @@ func SendPaymentInvite(c *protocol.Client, ctx context.Context, chat protocol.JI
 			ExpiryTimestamp: proto.Int64(expiry),
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -61,6 +61,6 @@ func SendForwardedNewsletterPost(c *protocol.Client, ctx context.Context, chat p
 			},
 		},
 	}
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }

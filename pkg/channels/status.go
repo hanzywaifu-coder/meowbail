@@ -104,6 +104,6 @@ func SendGroupStatus(c *protocol.Client, ctx context.Context, groupJID protocol.
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, groupJID, statusMsg)
+	_, err := c.SendMessage(ctx, groupJID, statusMsg)
 	return err
 }

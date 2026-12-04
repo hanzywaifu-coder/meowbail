@@ -82,6 +82,12 @@ func (s *Client) SendReaction(ctx context.Context, chat JID, msgID MessageID, em
 	return messaging.SendReaction(s.Client, ctx, chat, msgID, emoji, sender...)
 }
 
+// SendNewsletterReaction mengirim reaksi ke postingan saluran (newsletter).
+// reaction kosong berarti menarik reaksi sebelumnya.
+func (s *Client) SendNewsletterReaction(ctx context.Context, chat JID, serverID int, reaction string) error {
+	return s.Client.NewsletterSendReaction(ctx, chat, serverID, reaction, "")
+}
+
 func (s *Client) SendMention(ctx context.Context, chat JID, text string, mentions []JID, quotedContext ...*waE2E.ContextInfo) error {
 	return messaging.SendMention(s.Client, ctx, chat, text, mentions, quotedContext...)
 }

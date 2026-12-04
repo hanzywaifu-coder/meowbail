@@ -42,7 +42,7 @@ func SendNewsletterPoll(c *protocol.Client, ctx context.Context, channelJID prot
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, channelJID, msg)
+	_, err := c.SendMessage(ctx, channelJID, msg)
 	return err
 }
 
@@ -91,7 +91,7 @@ func SendInteractiveShopCard(c *protocol.Client, ctx context.Context, chat proto
 	}
 
 	bizNodes := groups.BuildBizAdditionalNodes()
-	_, err := c.Client.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
+	_, err := c.SendMessage(ctx, chat, msg, whatsmeow.SendRequestExtra{
 		AdditionalNodes: &bizNodes,
 	})
 	return err

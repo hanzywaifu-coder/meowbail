@@ -23,7 +23,7 @@ func (c *Client) SendMessageWithRetry(ctx context.Context, to types.JID, msg *wa
 	var lastErr error
 	backoff := 250 * time.Millisecond
 	for attempt := 1; attempt <= maxRetries; attempt++ {
-		resp, err := c.Client.SendMessage(ctx, to, msg, reqExtra)
+		resp, err := c.SendMessage(ctx, to, msg, reqExtra)
 		if err == nil {
 			return resp, nil
 		}

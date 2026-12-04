@@ -89,7 +89,7 @@ func SendViewOnce(c *protocol.Client, ctx context.Context, chat protocol.JID, da
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }
 
@@ -110,7 +110,7 @@ func EditMessage(c *protocol.Client, ctx context.Context, chat protocol.JID, tar
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, editMsg)
+	_, err := c.SendMessage(ctx, chat, editMsg)
 	return err
 }
 
@@ -132,7 +132,7 @@ func RevokeMessage(c *protocol.Client, ctx context.Context, chat protocol.JID, t
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, revokeMsg)
+	_, err := c.SendMessage(ctx, chat, revokeMsg)
 	return err
 }
 
@@ -158,6 +158,6 @@ func SendPaymentRequest(c *protocol.Client, ctx context.Context, chat protocol.J
 		},
 	}
 
-	_, err := c.Client.SendMessage(ctx, chat, msg)
+	_, err := c.SendMessage(ctx, chat, msg)
 	return err
 }

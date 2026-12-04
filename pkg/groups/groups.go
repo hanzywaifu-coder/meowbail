@@ -379,7 +379,7 @@ func TagAll(c *protocol.Client, ctx context.Context, groupJID protocol.JID, mess
 		text += fmt.Sprintf("@%s\n", p.JID.User)
 	}
 
-	_, sendErr := c.Client.SendMessage(ctx, groupJID, &waE2E.Message{
+	_, sendErr := c.SendMessage(ctx, groupJID, &waE2E.Message{
 		ExtendedTextMessage: &waE2E.ExtendedTextMessage{
 			Text: proto.String(text),
 			ContextInfo: &waE2E.ContextInfo{
