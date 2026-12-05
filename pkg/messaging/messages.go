@@ -355,10 +355,17 @@ func SendDocument(c *protocol.Client, ctx context.Context, chat protocol.JID, da
 
 // SendVideo sends a video message
 func SendVideo(c *protocol.Client, ctx context.Context, chat protocol.JID, data []byte, caption string, opts ...*protocol.MessageOptions) error {
+	_, _, err := SendVideoMessage(c, ctx, chat, data, caption, opts...)
+	return err
+}
+
+// SendVideoMessage seperti SendVideo, tetapi mengembalikan SendResponse
+// (berisi ID pesan terkirim) untuk pencatatan cache media outbound.
+func SendVideoMessage(c *protocol.Client, ctx context.Context, chat protocol.JID, data []byte, caption string, opts ...*protocol.MessageOptions) (whatsmeow.SendResponse, *waE2E.VideoMessage, error) {
 	c.Throttle(chat)
 	resp, err := media.UploadMedia(c, ctx, data, whatsmeow.MediaVideo)
 	if err != nil {
-		return err
+		return whatsmeow.SendResponse{}, nil, err
 	}
 
 	var ctxInfo *waE2E.ContextInfo
@@ -394,8 +401,8 @@ func SendVideo(c *protocol.Client, ctx context.Context, chat protocol.JID, data 
 		}
 	}
 
-	_, err = c.SendMessage(ctx, chat, msg)
-	return err
+	resp2, err := c.SendMessage(ctx, chat, msg)
+	return resp2, msg.VideoMessage, err
 }
 
 // AudioMIME menebak mimetype audio dari magic byte isi berkas.
@@ -536,6 +543,12 @@ func SendAudioSticker(c *protocol.Client, ctx context.Context, chat protocol.JID
 		FileLength:        proto.Uint64(audioResp.FileLength),
 		DirectPath:        proto.String(audioResp.DirectPath),
 		MediaKeyTimestamp: proto.Int64(now),
+	}
+	// Durasi audio wajib untuk sound sticker: beberapa klien memakainya untuk
+	// sinkronisasi pemutaran dengan animasi; kosong membuat audio kadang
+	// dianggap rusak / tidak bisa diputar.
+	if len(opts) > 0 && opts[0] != nil && opts[0].Seconds > 0 {
+		audioMsg.Seconds = proto.Uint32(opts[0].Seconds)
 	}
 	stickerMsg := &waE2E.StickerMessage{
 		URL:               proto.String(stickerResp.URL),

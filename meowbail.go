@@ -66,6 +66,12 @@ func (s *Client) SendVideo(ctx context.Context, chat JID, data []byte, caption s
 	return messaging.SendVideo(s.Client, ctx, chat, data, caption, opts...)
 }
 
+// SendVideoMessage seperti SendVideo, tetapi mengembalikan SendResponse
+// (ID pesan terkirim) untuk keperluan cache media outbound.
+func (s *Client) SendVideoMessage(ctx context.Context, chat JID, data []byte, caption string, opts ...*MessageOptions) (whatsmeow.SendResponse, *waE2E.VideoMessage, error) {
+	return messaging.SendVideoMessage(s.Client, ctx, chat, data, caption, opts...)
+}
+
 func (s *Client) SendAudio(ctx context.Context, chat JID, data []byte, opts ...*MessageOptions) error {
 	return messaging.SendAudio(s.Client, ctx, chat, data, opts...)
 }
